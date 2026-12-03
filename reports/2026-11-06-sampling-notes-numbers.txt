@@ -1,0 +1,7 @@
+min-p, Austen: p_base x p_max = 0.1 x 0.1816 = 0.01816
+min-p, Austen: 1 + (1 - 0.1816) / 0.01816 = 46.07, so at most 46 tokens
+  p_max = 0.18155: bound 46.081, floor 46
+  p_max = 0.18165: bound 46.051, floor 46
+flat, top-5: KL = -log 0.112 = 2.19 nats
+flat, top-5: TV = 1 - 0.112 = 0.888
+top-p, pi = 0.9: KL <= -log 0.9 = 0.105 nats

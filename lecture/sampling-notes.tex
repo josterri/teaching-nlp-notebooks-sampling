@@ -1,0 +1,909 @@
+\documentclass[8pt,aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric}
+
+% Colours of pca_efa_komplett.tex, the house look, as in sampling-lecture.tex
+\definecolor{mlblue}{RGB}{0,102,204}
+\definecolor{mlpurple}{RGB}{51,51,178}
+\definecolor{mllavender}{RGB}{173,173,224}
+\definecolor{mllavender2}{RGB}{193,193,232}
+\definecolor{mllavender3}{RGB}{204,204,235}
+\definecolor{mllavender4}{RGB}{214,214,239}
+\definecolor{mlorange}{RGB}{255, 127, 14}
+\definecolor{mlgreen}{RGB}{44, 160, 44}
+\definecolor{mlred}{RGB}{214, 39, 40}
+\definecolor{mlgray}{RGB}{127, 127, 127}
+
+\setbeamercolor{palette primary}{bg=mllavender3,fg=mlpurple}
+\setbeamercolor{palette secondary}{bg=mllavender2,fg=mlpurple}
+\setbeamercolor{palette tertiary}{bg=mllavender,fg=white}
+\setbeamercolor{palette quaternary}{bg=mlpurple,fg=white}
+\setbeamercolor{structure}{fg=mlpurple}
+\setbeamercolor{title}{fg=mlpurple}
+\setbeamercolor{frametitle}{fg=mlpurple,bg=mllavender3}
+\setbeamercolor{block title}{bg=mllavender2,fg=mlpurple}
+\setbeamercolor{block body}{bg=mllavender4,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamersize{text margin left=5mm,text margin right=5mm}
+
+% Bottom note: one takeaway sentence under a lavender rule
+\newcommand{\bottomnote}[1]{%
+\vfill\vspace{-2mm}
+\textcolor{mllavender2}{\rule{\textwidth}{0.4pt}}
+\vspace{1mm}\footnotesize\textbf{#1}}
+
+\newcommand{\compactlist}{%
+\setlength{\itemsep}{0pt}%
+\setlength{\parskip}{0pt}%
+\setlength{\parsep}{0pt}}
+
+% Dense pages: less space around display mathematics and blocks
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}%
+  \setlength{\abovedisplayshortskip}{1pt}\setlength{\belowdisplayshortskip}{1pt}}
+\addtobeamertemplate{block begin}{}{\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}}
+\setlength{\parskip}{2pt}
+
+% Footline: Madrid's three boxes, the short title in the middle one
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+    \usebeamerfont{author in head/foot}\insertshortauthor
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}%
+    \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+  \end{beamercolorbox}}%
+  \vskip0pt}
+
+% Six pictures of the decoding rules, each 2.0 cm wide, 1.4 cm high; #1 is the
+% colour of the marks. The overview has five of them, one per part.
+\newcommand{\picdist}[1]{%
+  \foreach \x/\h in {0/1.0, 0.34/0.68, 0.68/0.46, 1.02/0.32, 1.36/0.21, 1.7/0.14}
+    \fill[#1] (\x, 0) rectangle ++(0.26, \h);}
+\newcommand{\picgreedy}[1]{%
+  \foreach \x/\h in {0/0.46, 0.68/0.68, 1.02/0.32, 1.36/0.21, 1.7/0.14}
+    \fill[#1!35] (\x, 0) rectangle ++(0.26, \h);
+  \fill[#1] (0.34, 0) rectangle ++(0.26, 1.0);
+  \draw[->, thick, #1] (0.47, 1.4) -- (0.47, 1.08);}
+\newcommand{\pictemp}[1]{%
+  \foreach \x/\h in {0/1.0, 0.19/0.18, 0.38/0.1, 0.57/0.06}
+    \fill[#1] (\x, 0) rectangle ++(0.14, \h);
+  \draw[->, thick, #1] (0.82, 0.45) -- (1.12, 0.45);
+  \foreach \x/\h in {1.25/0.36, 1.4/0.34, 1.55/0.32, 1.7/0.3, 1.85/0.28}
+    \fill[#1] (\x, 0) rectangle ++(0.11, \h);}
+\newcommand{\piccut}[1]{%
+  \foreach \x/\h in {0/1.0, 0.28/0.7, 0.56/0.5}
+    \fill[#1] (\x, 0) rectangle ++(0.2, \h);
+  \foreach \x/\h in {0.84/0.36, 1.12/0.26, 1.4/0.19, 1.68/0.13}
+    \fill[#1!25] (\x, 0) rectangle ++(0.2, \h);
+  \draw[dashed, thick, #1] (0.80, -0.08) -- (0.80, 1.15);}
+\newcommand{\pictopp}[1]{%
+  \fill[#1] (0.62, 0) rectangle ++(0.76, 0.42);
+  \fill[#1!80] (0.62, 0.45) rectangle ++(0.76, 0.26);
+  \fill[#1!60] (0.62, 0.74) rectangle ++(0.76, 0.16);
+  \fill[#1!25] (0.62, 0.93) rectangle ++(0.76, 0.09);
+  \fill[#1!25] (0.62, 1.05) rectangle ++(0.76, 0.06);
+  \draw[thick, #1] (0.56, 1.25) -- (0.56, -0.04) -- (1.44, -0.04) -- (1.44, 1.25);
+  \draw[dashed, thick, #1] (0.35, 0.8) -- (1.65, 0.8);}
+\newcommand{\picbeam}[1]{%
+  \draw[thin, #1!30] (0.1, 0.55) -- (0.95, 0.05);
+  \draw[thin, #1!30] (0.95, 1.05) -- (1.85, 0.8);
+  \draw[thin, #1!30] (0.95, 0.55) -- (1.85, 0.05);
+  \draw[very thick, #1] (0.1, 0.55) -- (0.95, 1.05) -- (1.85, 1.25);
+  \draw[very thick, #1] (0.1, 0.55) -- (0.95, 0.55) -- (1.85, 0.45);
+  \foreach \px/\py in {0.1/0.55, 0.95/1.05, 0.95/0.55, 1.85/1.25, 1.85/0.45} \fill[#1] (\px, \py) circle (1.6pt);
+  \foreach \px/\py in {0.95/0.05, 1.85/0.8, 1.85/0.05} \fill[#1!30] (\px, \py) circle (1.6pt);}
+
+\title[Picking the Next Token]{Picking the Next Token, Greedy Decoding to Beam Search}
+\subtitle{Text Analytics, Chapter 7}
+\author[J.~Osterrieder]{Prof.\ Dr.\ J\"org Osterrieder}
+\institute[]{}
+\date{}
+
+\begin{document}
+
+% ==================== VISUAL: SOFTMAX ====================
+\begin{frame}[t]{From Scores to Probabilities}
+\vspace{5mm}
+\begin{center}
+\begin{tikzpicture}
+  \draw[mlgray] (-0.2, 1.3) -- (3.6, 1.3) node[right, font=\small, text=mlgray] {zero};
+  \foreach \x/\h in {0/2.2, 0.6/1.4, 1.2/0.9, 1.8/0.4, 2.4/-0.5, 3.0/-0.9}
+    \fill[mlblue] (\x, 1.3) rectangle ++(0.42, \h);
+  \node[font=\small\bfseries, text=mlpurple] at (1.7, 4.0) {scores};
+  \node[font=\small, text=mlgray] at (2.9, 0.15) {below zero};
+  \draw[->, very thick, mlpurple] (4.6, 2.0) -- node[above, font=\small\bfseries] {softmax} (6.8, 2.0);
+  \draw[mlgray] (7.3, 0.4) -- (11.1, 0.4);
+  \foreach \x/\h in {7.5/3.0, 8.1/1.35, 8.7/0.82, 9.3/0.5, 9.9/0.2, 10.5/0.14}
+    \fill[mlblue] (\x, 0.4) rectangle ++(0.42, \h);
+  \node[font=\small\bfseries, text=mlpurple] at (9.2, 4.0) {probabilities};
+  \node[font=\small, text=mlgray] at (9.2, 0.05) {all above zero};
+  \node[font=\small, text=mlgray, anchor=east] at (11.1, -0.35) {Schematic};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{A larger score gives a larger probability, and every probability is above zero.}
+\note{0.5 min. Point at the two bars below zero on the left: on the right, both have a small, positive probability. The order of the bars is the same on both sides. Then the probability of a continuation.}
+\end{frame}
+
+% ==================== VISUAL: PRODUCT ====================
+\begin{frame}[t]{A Longer Continuation Has a Smaller Probability}
+\vspace{3mm}
+\begin{center}
+\begin{tikzpicture}
+  \fill[mlblue] (0, 0.6) rectangle ++(1.8, 3.0);
+  \fill[mlblue!30] (4.2, 0.6) rectangle ++(1.8, 3.0);
+  \fill[mlblue] (4.2, 0.6) rectangle ++(1.8, 1.5);
+  \fill[mlblue!30] (8.4, 0.6) rectangle ++(1.8, 3.0);
+  \fill[mlblue!60] (8.4, 0.6) rectangle ++(1.8, 1.5);
+  \fill[mlblue] (8.4, 0.6) rectangle ++(0.9, 1.5);
+  \foreach \x in {0, 4.2, 8.4} \draw[thick, mlpurple] (\x, 0.6) rectangle ++(3.0, 3.0);
+  \node[font=\small] at (1.5, 0.25) {after $w_1$: $P = p_1$};
+  \node[font=\small] at (5.7, 0.25) {after $w_2$: $P = p_1 p_2$};
+  \node[font=\small] at (9.9, 0.25) {after $w_3$: $P = p_1 p_2 p_3$};
+  \draw[->, thick, mlgray] (0, -0.3) -- (11.4, -0.3);
+  \node[font=\small, anchor=north] at (5.7, -0.4) {longer continuation, smaller probability $P$: the dark area};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{With each token, $P$ is multiplied by a fraction.}
+\note{0.5 min. Each square has area one. The dark area is $P$: after $w_1$, the share $p_1$; after $w_2$, the share $p_2$ of that strip; after $w_3$, a share of it again. With every token the dark area is smaller. Then the two kinds of decoding rule.}
+\end{frame}
+
+% ==================== VISUAL: RULES ====================
+\begin{frame}[t]{Search, Sampling}
+\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}
+  \foreach \x/\h in {0/0.9, 0.3/0.6, 0.6/0.4, 0.9/0.28, 1.2/0.18}
+    \fill[mlblue] (4.9 + \x, 3.4) rectangle ++(0.22, \h);
+  \node[font=\small, anchor=west] at (6.5, 3.75) {distribution $p$};
+  \draw[thick, mlpurple] (5.2, 3.3) -- (2.6, 2.45);
+  \draw[thick, mlpurple] (5.8, 3.3) -- (8.4, 2.45);
+  \draw[thick, mlpurple] (1.55, 2.05) circle (0.22);
+  \draw[line width=2pt, mlpurple] (1.71, 1.89) -- (1.92, 1.68);
+  \node[font=\small\bfseries, text=mlpurple, anchor=west] at (2.15, 2.0) {search};
+  \draw[thick, mlorange, rounded corners=2pt] (7.35, 1.78) rectangle ++(0.5, 0.5);
+  \foreach \d in {0.13, 0.25, 0.37} \fill[mlorange] (7.35 + \d, 1.78 + \d) circle (1.3pt);
+  \node[font=\small\bfseries, text=mlorange, anchor=west] at (8.0, 2.0) {sampling};
+  \foreach \y/\r in {1.1/first run, 0.55/second run} {
+    \node[font=\small, anchor=east] at (0.9, \y) {\r};
+    \node[font=\small, anchor=east] at (6.8, \y) {\r};
+  }
+  \foreach \s/\w in {0/0.55, 0.63/0.35, 1.06/0.6, 1.74/0.4, 2.22/0.5, 2.8/0.45} {
+    \fill[mlpurple!45] (1.0 + \s, 0.95) rectangle ++(\w, 0.3);
+    \fill[mlpurple!45] (1.0 + \s, 0.4) rectangle ++(\w, 0.3);
+    \fill[mlorange!60] (6.9 + \s, 0.95) rectangle ++(\w, 0.3);
+  }
+  \foreach \s/\w/\tint in {0/0.25/100, 0.33/0.9/45, 1.31/0.3/100, 1.69/0.95/45, 2.72/0.5/100}
+    \fill[mlred!\tint!mlorange] (6.9 + \s, 0.4) rectangle ++(\w, 0.3);
+  \node[font=\small] at (2.6, -0.05) {one text};
+  \node[font=\small] at (8.5, -0.05) {two texts};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{Under a decoding rule, the next token is found by a search or drawn at random.}
+\note{0.5 min. A lens for a search, a die for a draw. Under search, the first run and the second run have one text; under sampling, the second text differs from the first. Then the loop under greedy decoding.}
+\end{frame}
+
+% ==================== VISUAL: LOOP ====================
+\begin{frame}[t]{One Phrase Repeated}
+\vspace{10mm}
+\begin{center}
+\begin{tikzpicture}
+  \fill[mlgray!40] (0, 1.0) rectangle ++(0.7, 0.45);
+  \fill[mlgray!40] (0.8, 1.0) rectangle ++(0.5, 0.45);
+  \node[font=\small, text=mlgray] at (0.65, 0.55) {text};
+  \foreach \x in {1.6, 4.9, 8.2} {
+    \fill[mllavender4, rounded corners] (\x - 0.1, 0.85) rectangle ++(3.1, 0.75);
+    \foreach \dx/\w in {0/0.7, 0.8/0.5, 1.4/0.8, 2.3/0.6}
+      \fill[mlblue] (\x + \dx, 1.0) rectangle ++(\w, 0.45);
+    \node[font=\small, text=mlpurple] at (\x + 1.45, 0.55) {phrase};
+  }
+  \node[font=\large] at (11.6, 1.2) {\dots};
+  \draw[->, very thick, mlorange] (11.1, 1.75) .. controls (10.6, 3.2) and (8.8, 3.2) .. (8.25, 1.75);
+  \node[font=\small\bfseries, text=mlorange] at (9.7, 3.25) {repeated again and again};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{Under greedy decoding, the end of a text can be a loop of one phrase.}
+\note{0.5 min. The grey blocks are the text before the loop; each blue group is one copy of a phrase. Ask the room whether they have seen such an ending in a generated text. Then the product rule, the greedy token, the loop in symbols.}
+\end{frame}
+
+% ==================== 1: DISTRIBUTION, GREEDY ====================
+\begin{frame}[t]{Next-Token Distribution, Greedy Decoding}
+\small
+\begin{columns}[T]
+\column{0.60\textwidth}\setlength{\parskip}{3pt}
+\begin{block}{Definition}
+After a context $c$, a language model has a score $z_i$ for each token $i$ of its vocabulary $V$. The \textbf{next-token distribution} is the softmax of the scores,
+\[ p_i = \frac{e^{z_i}}{\sum_{j \in V} e^{z_j}}, \qquad p_i > 0, \qquad \sum_{i \in V} p_i = 1. \]
+\end{block}
+
+\textbf{Product rule:} a continuation $w_1, \dots, w_n$ of $c$ has probability
+\[ P(w_{1:n} \mid c) = \prod_{t=1}^{n} p(w_t \mid c, w_{<t}), \qquad \log P = \sum_{t=1}^{n} \log p(w_t \mid c, w_{<t}). \]
+\textbf{Proof:} $P(A, B) = P(A)\,P(B \mid A)$, applied $n - 1$ times. Each factor is at most 1, so with each added token $\log P$ falls or stays. The surprise $-\log_2 P$ in bits is the sum of the surprises of the tokens.
+
+\textbf{Greedy decoding:} the next token is $\arg\max_i p_i = \arg\max_i z_i$, since $e^{z}$ is increasing in $z$. Per prompt, there is one continuation, the same on every run.
+
+\textbf{Repetition loop:} under greedy decoding, the next token depends on the context alone. With GPT-2, a phrase repeated once is often repeated again, and each further copy has a larger probability than the copy before it.
+
+\column{0.36\textwidth}\setlength{\parskip}{3pt}
+\includegraphics[width=\textwidth]{images/greedy_bars.pdf}
+
+\textbf{Two kinds of decoding rule:}
+\begin{itemize}\compactlist
+\item Search: greedy decoding, beam search; one continuation per prompt.
+\item Sampling: temperature, top-$k$, top-$p$, min-$p$; a new draw on every run.
+\end{itemize}
+\end{columns}
+
+\bottomnote{The probability of a continuation is the product of its next-token probabilities.}
+\note{4 min. One score per token, then the softmax: every token has a probability above 0, and the probabilities add up to 1. Write the product rule on the board and ask for the sign of each $\log$ factor: at most 0. Under greedy decoding, the tallest bar is chosen at each step, and the same prompt gives the same text on every run. The loop is the first case in which a sequence of likely tokens gives repetitive text.}
+\end{frame}
+
+% ==================== VISUAL: TEMPERATURE ====================
+\begin{frame}[t]{Temperature From Peaked to Flat}
+\vspace{3mm}
+\begin{center}
+\begin{tikzpicture}
+  \fill[mlred] (0.3, 0.6) rectangle (0.5, 3.9);
+  \fill[mlred] (0.4, 0.35) circle (0.33);
+  \draw[thick, mlpurple, rounded corners=4pt] (0.2, 0.62) -- (0.2, 4.4) -- (0.6, 4.4) -- (0.6, 0.62);
+  \draw[thick, mlpurple] (0.4, 0.35) circle (0.33);
+  \node[font=\small, text=mlpurple, rotate=90] at (-0.3, 2.5) {temperature $T$};
+  \foreach \y/\lab in {3.6/{hot, $T > 1$}, 2.2/{$T = 1$}, 0.8/{cold, $T < 1$}} {
+    \draw[thick, mlpurple] (0.6, \y) -- (0.9, \y);
+    \node[font=\small, anchor=west] at (1.0, \y) {\lab};
+  }
+  \foreach \i/\h in {0/0.95, 1/0.12, 2/0.07, 3/0.05, 4/0.03, 5/0.02, 6/0.02, 7/0.01}
+    \fill[mlblue] (3.5 + 0.42 * \i, 0.35) rectangle ++(0.32, \h);
+  \foreach \i/\h in {0/0.75, 1/0.42, 2/0.28, 3/0.18, 4/0.12, 5/0.08, 6/0.06, 7/0.04}
+    \fill[mlblue] (3.5 + 0.42 * \i, 1.75) rectangle ++(0.32, \h);
+  \foreach \i/\h in {0/0.36, 1/0.33, 2/0.31, 3/0.29, 4/0.27, 5/0.25, 6/0.24, 7/0.22}
+    \fill[mlblue] (3.5 + 0.42 * \i, 3.15) rectangle ++(0.32, \h);
+  \foreach \y in {0.35, 1.75, 3.15} \draw[mlgray] (3.4, \y) -- (6.9, \y);
+  \node[font=\small\bfseries, anchor=west] at (7.2, 0.8) {peaked};
+  \node[font=\small\bfseries, anchor=west] at (7.2, 3.6) {flat};
+  \node[font=\small, text=mlgray, anchor=east] at (8.2, -0.2) {Schematic};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{A low temperature gives a peaked distribution, a high temperature a flat one.}
+\note{0.5 min. Cold at the bottom, hot at the top. At a low temperature, most of the mass is on the first bar; at a high temperature, the bars are close to equal. The order of the bars is the same in every row. Then the two ends of the scale.}
+\end{frame}
+
+% ==================== VISUAL: LIMITS ====================
+\begin{frame}[t]{Two Ends of the Temperature Scale}
+\vspace{8mm}
+\begin{center}
+\begin{tikzpicture}
+  \draw[<->, line width=1.5pt, mlpurple] (0, 2.6) -- (11, 2.6);
+  \node[font=\small, text=mlpurple] at (5.5, 2.95) {temperature scale, two ends};
+  \node[font=\small\bfseries, anchor=north] at (1.1, 2.45) {$T \to 0$};
+  \node[font=\small\bfseries, anchor=north] at (9.9, 2.45) {$T \to \infty$};
+  \foreach \x in {0, 8.8} {
+    \draw[thick, mlpurple, rounded corners] (\x, 0) rectangle ++(2.2, 1.7);
+    \draw[mlgray] (\x + 0.2, 0.3) -- ++(1.8, 0);
+    \node[font=\Huge, text=mlorange] at (\x + 1.1, 1.0) {?};
+  }
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{At each end of the temperature scale, the distribution has a limit.}
+\note{0.5 min. One scale, two ends. Ask the room to sketch in the left box the bars at a temperature near zero, in the right box the bars at a temperature without bound. Keep the sketches for the two limits in symbols.}
+\end{frame}
+
+% ==================== VISUAL: A2 ====================
+\begin{frame}[t]{Slope of the Entropy Curve}
+\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}
+  \draw[->, mlgray] (0, 0.4) -- (8.0, 0.4) node[right, font=\small, text=black] {temperature $T$};
+  \draw[->, mlgray] (0, 0.4) -- (0, 4.3) node[above, font=\small, text=black] {entropy $H$};
+  \draw[very thick, mlblue] plot[smooth, domain=0.05:7.6, samples=60] (\x, {0.4 + 3.3 * (1 - exp(-0.55 * \x))});
+  \draw[thick, mlorange] (0.8, 1.875) -- (3.4, 3.446);
+  \fill[mlorange] (2.0, 2.6) circle (2.5pt);
+  \node[font=\small, text=mlorange, anchor=west] at (0.3, 3.95) {slope $dH/dT \ge 0$};
+  \node[font=\small, text=mlblue, anchor=west] at (5.4, 2.95) {entropy curve};
+  \node[font=\small, text=mlgray, anchor=east] at (8.0, -0.05) {Schematic};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{The slope of the entropy in $T$ is at least zero at every $T$.}
+\note{0.5 min. The entropy $H$ against the temperature $T$: a rising curve. At every point, the slope $dH/dT$ is at least zero, as at the orange point. Then the derivation of the slope from the softmax with temperature, in three steps.}
+\end{frame}
+
+% ==================== 2: TEMPERATURE ====================
+\begin{frame}[t]{Temperature, Entropy, Expected Log-Probability}
+\small
+\begin{columns}[T]
+\column{0.60\textwidth}
+\begin{block}{Definition}
+At \textbf{temperature} $T > 0$, the scores are divided by $T$ before the softmax,
+\[ p^{(T)}_i = \frac{e^{z_i/T}}{\sum_{j \in V} e^{z_j/T}}, \qquad p^{(1)} = p. \]
+\end{block}
+
+\textbf{Ranking:} $p^{(T)}_i / p^{(T)}_j = e^{(z_i - z_j)/T}$ is above 1 exactly when $z_i > z_j$, at every $T$.
+
+\textbf{Limits:} with $m$ the unique token of largest score, $p^{(T)}_i / p^{(T)}_m = e^{(z_i - z_m)/T} \to 0$ for $i \ne m$ as $T \to 0^+$: greedy decoding. As $T \to \infty$, $e^{z_i/T} \to 1$, so $p^{(T)}_i \to 1/|V|$.
+
+\textbf{Entropy:} $H(p^{(T)})$ grows with $T$, $\;dH/dT = \mathrm{Var}_{p^{(T)}}(z)/T^3 \ge 0$.
+
+\textbf{Proof:} with $\beta = 1/T$ and $Z = \sum_j e^{\beta z_j}$, $H = \log Z - \beta\,\mathbb{E}[z]$. From $\frac{d}{d\beta}\log Z = \mathbb{E}[z]$ and $\frac{d}{d\beta}\mathbb{E}[z] = \mathrm{Var}(z)$: $\frac{dH}{d\beta} = -\beta\,\mathrm{Var}(z)$, and $\frac{d\beta}{dT} = -\frac{1}{T^2}$.
+
+\textbf{Expected log-probability:} a token drawn at $T$ has, under the model's own $p$,
+\[ g(T) = \mathbb{E}_{p^{(T)}}[\log p], \qquad \frac{dg}{dT} = -\frac{\mathrm{Var}_{p^{(T)}}(z)}{T^2} \le 0, \qquad g(1) = -H(p). \]
+\textbf{Proof:} $\log p_i = z_i - \log Z(1)$, so $g(T) = \mathbb{E}_{p^{(T)}}[z] - \log Z(1)$, and $\frac{d}{dT}\mathbb{E}_{p^{(T)}}[z] = -\mathrm{Var}_{p^{(T)}}(z)/T^2$.
+
+\column{0.36\textwidth}
+\includegraphics[width=\textwidth]{images/entropy_T.pdf}
+
+\textbf{Interpretation:}
+\begin{itemize}\compactlist
+\item $T \to 0$: $H \to 0$, all mass on one token.
+\item $T \to \infty$: $H \to \log|V|$, all tokens equally likely.
+\item Higher $T$ $\rightarrow$ more varied text, lower log-probability per token.
+\end{itemize}
+\end{columns}
+
+\bottomnote{Under temperature, the order of the tokens is the same at every $T$, and the entropy grows with $T$.}
+\note{5 min. After division by $T$, the gaps between the scores are larger for $T < 1$, smaller for $T > 1$; the order of the tokens is the same. Ask for the two limits before showing them: greedy decoding at $T \to 0$, the uniform distribution at $T \to \infty$. The entropy proof needs two derivatives of $\log Z$; the second one is the variance of the scores. The expected log-probability falls with $T$: varied text has a lower probability per token.}
+\end{frame}
+
+% ==================== VISUAL: A3 ====================
+\begin{frame}[t]{Kept Mass $M$, Cut Mass $1 - M$}
+\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}
+  \draw[mlgray] (-0.2, 0.6) -- (4.6, 0.6);
+  \foreach \i/\h in {0/2.0, 1/1.4, 2/1.0, 3/0.7} \fill[mlblue] (0.55 * \i, 0.6) rectangle ++(0.4, \h);
+  \foreach \i/\h in {4/0.5, 5/0.36, 6/0.26, 7/0.18} \fill[mlgray!50] (0.55 * \i, 0.6) rectangle ++(0.4, \h);
+  \node[font=\small] at (0.95, 0.2) {kept mass $M$};
+  \node[font=\small, text=mlgray] at (3.35, 0.2) {cut mass $1 - M$};
+  \draw[->, very thick, mlpurple] (5.0, 1.8) -- node[above, font=\small] {divided by $M$} (7.3, 1.8);
+  \draw[mlgray] (7.6, 0.6) -- (12.2, 0.6);
+  \foreach \i/\h in {0/2.5, 1/1.75, 2/1.25, 3/0.88} \fill[mlblue] (7.8 + 0.55 * \i, 0.6) rectangle ++(0.4, \h);
+  \node[font=\small] at (8.75, 0.2) {kept probabilities, sum 1};
+  \node[font=\small, text=mlgray, anchor=east] at (12.2, -0.2) {Schematic};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{After a cut, the kept probabilities are divided by the kept mass $M$.}
+\note{0.5 min. Left, before the cut: blue bars kept, grey bars cut. Right, the kept bars after the division by $M$: each one taller, with sum 1. Then top-k, the first of the cuts.}
+\end{frame}
+
+% ==================== VISUAL: TOP-K ====================
+\begin{frame}[t]{Top-k: a Cut After k Tokens}
+\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}
+  \draw[mlgray] (-0.2, 0.6) -- (8.4, 0.6);
+  \foreach \i/\h in {0/3.0, 1/2.0, 2/1.4, 3/1.0}
+    \fill[mlblue] (0.85 * \i, 0.6) rectangle ++(0.6, \h);
+  \foreach \i/\h in {4/0.75, 5/0.55, 6/0.4, 7/0.3, 8/0.22, 9/0.15}
+    \fill[mlgray!50] (0.85 * \i, 0.6) rectangle ++(0.6, \h);
+  \draw[dashed, very thick, mlorange] (3.27, 0.3) -- (3.27, 3.9);
+  \node[font=\small\bfseries, text=mlorange] at (3.27, 4.15) {top-k cut};
+  \node[font=\small] at (1.3, 0.25) {kept: $k$ tokens};
+  \node[font=\small, text=mlgray] at (5.95, 0.25) {cut};
+  \node[font=\small, text=mlgray, anchor=east] at (8.4, -0.15) {Schematic};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{Under top-k, every token after the $k$-th is cut.}
+\note{0.5 min. The bars are in order, the likeliest first. Under top-k, the cut lies after the $k$-th bar; the grey bars are left out of the draw. Ask where the line lies when $k$ equals the size of the vocabulary: after the last bar, with nothing cut.}
+\end{frame}
+
+% ==================== VISUAL: TOP-P ====================
+\begin{frame}[t]{Top-p: a Fill Line at Mass $\pi$}
+\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}
+  \fill[mlblue] (0.1, 0.1) rectangle (2.9, 1.5);
+  \fill[mlblue!80] (0.1, 1.55) rectangle (2.9, 2.45);
+  \fill[mlblue!65] (0.1, 2.5) rectangle (2.9, 3.1);
+  \fill[mlblue!50] (0.1, 3.15) rectangle (2.9, 3.6);
+  \draw[line width=1.5pt, mlpurple] (0, 4.3) -- (0, 0) -- (3.0, 0) -- (3.0, 4.3);
+  \draw[dashed, very thick, mlorange] (-0.4, 3.3) -- (3.4, 3.3);
+  \node[font=\small\bfseries, text=mlorange, anchor=west] at (3.5, 3.3) {top-p: fill line at mass $\pi$};
+  \draw[->, thick, mlgray] (3.5, 0.8) -- (3.0, 0.8);
+  \node[font=\small, anchor=west] at (3.55, 0.8) {likeliest token first};
+  \foreach \x/\h in {7.4/0.35, 8.0/0.25, 8.6/0.18, 9.2/0.12, 9.8/0.08}
+    \fill[mlgray!50] (\x, 0.1) rectangle ++(0.45, \h);
+  \node[font=\small, text=mlgray] at (8.8, 0.85) {set aside};
+  \node[font=\small, text=mlgray, anchor=east] at (10.3, -0.25) {Schematic};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{Under top-p, the line $\pi$ is fixed; the number of tokens up to it depends on $p$.}
+\note{0.5 min. Tokens as blocks, the likeliest at the bottom, each block as high as its probability. Blocks are put in the glass until the line $\pi$ is reached; the block across the line is kept. The blocks above the line are set aside before the draw.}
+\end{frame}
+
+% ==================== 3: TOP-K, TOP-P ====================
+\begin{frame}[t]{Truncation: Top-k, Top-p}
+\small
+\begin{columns}[T]
+\column{0.60\textwidth}\setlength{\parskip}{3pt}
+\begin{block}{Definition}
+Under a \textbf{truncation}, a set $S \subseteq V$ of mass $M = \sum_{i \in S} p_i$ is kept and rescaled, $q_i = p_i/M$ on $S$, $q_i = 0$ off $S$. Here $p$ is the distribution after temperature.
+\end{block}
+
+\textbf{Divergence:} $\mathrm{KL}(q \,\|\, p) = -\log M$, $\;\mathrm{TV}(p, q) = 1 - M$.
+
+\textbf{Proof:} on $S$, $q_i/p_i = 1/M$, so $\mathrm{KL} = \sum_{i \in S} q_i \log(1/M) = -\log M$. On $S$, $\sum (q_i - p_i) = 1 - M$; off $S$, $\sum p_i = 1 - M$; half of the total is $1 - M$.
+
+\textbf{Top-$k$:} $S_k$ is the set of the $k$ tokens of largest $p_i$, the same set at every $T$ by the ranking under temperature. The $k$ largest of $|V|$ probabilities have a mean of at least $1/|V|$, so $M_k \ge k/|V|$ and $\mathrm{KL} \le \log(|V|/k)$.
+
+\textbf{Top-$p$:} with $p_{(1)} \ge p_{(2)} \ge \dots$, the nucleus is the first $k^*(\pi) = \min\{k : \sum_{j \le k} p_{(j)} \ge \pi\}$ tokens. From $M \ge \pi$: $\mathrm{KL} \le -\log \pi$ and $\mathrm{TV} \le 1 - \pi$ after every prompt.
+
+\textbf{Nucleus against $T$:} the mass of the $k$ likeliest tokens is $1/(1 + R)$, with $R(\beta) = \sum_{j > k} e^{\beta z_{(j)}} / \sum_{i \le k} e^{\beta z_{(i)}}$ and $d \log R / d\beta = \mathbb{E}[z \mid \text{rest}] - \mathbb{E}[z \mid \text{top } k] \le 0$. So $R$ grows with $T$, and $k^*(\pi)$ grows with $T$.
+
+\column{0.36\textwidth}\setlength{\parskip}{3pt}
+\includegraphics[width=\textwidth]{images/twodist_a.pdf}
+
+\textbf{Peaked against flat:}
+\begin{itemize}\compactlist
+\item Fixed $k$: kept mass $M_k$ near 1 on a peaked $p$, small on a flat $p$.
+\item Fixed $\pi$: few tokens on a peaked $p$, many on a flat $p$.
+\end{itemize}
+\end{columns}
+
+\bottomnote{Truncation to a set of mass $M$ gives $\mathrm{KL}(q \,\|\, p) = -\log M$, whatever the set.}
+\note{5 min. Top-$k$, top-$p$, min-$p$ are truncations of the distribution after temperature. Only the kept mass $M$ enters the divergence. Under top-$k$, the number of tokens is fixed and the mass depends on the prompt; under top-$p$, the mass is fixed and the number of tokens depends on the prompt. On a flat distribution, little mass is kept at a small $k$, so top-$p$ is the usual choice.}
+\end{frame}
+
+% ==================== VISUAL: A4 ====================
+\begin{frame}[t]{Min-p: a Line at a Share of the Largest Bar}
+\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}
+  \draw[mlgray] (-0.2, 0.4) -- (8.0, 0.4);
+  \foreach \i/\h in {0/3.2, 1/1.9, 2/1.2, 3/1.05} \fill[mlblue] (0.8 * \i, 0.4) rectangle ++(0.55, \h);
+  \foreach \i/\h in {4/0.75, 5/0.5, 6/0.35, 7/0.25, 8/0.18, 9/0.12} \fill[mlgray!50] (0.8 * \i, 0.4) rectangle ++(0.55, \h);
+  \draw[dashed, very thick, mlorange] (-0.3, 1.36) -- (8.1, 1.36);
+  \node[font=\small, text=mlorange, anchor=south east, align=right] at (8.1, 1.45) {min-p line:\\a share $p_{\text{base}}$ of the largest bar};
+  \node[font=\small, anchor=west] at (0.7, 3.4) {largest bar, $p_{\max}$};
+  \node[font=\small, text=mlgray, anchor=east] at (8.0, 0.0) {Schematic};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{Under min-p, a token is kept when its probability is at least a share of the largest one.}
+\note{0.5 min. The dashed line lies at the share $p_{\text{base}}$ of the tallest bar. Blue bars above it are kept, grey bars below it are cut. For a peaked $p$ the line is high, for a flat $p$ low.}
+\end{frame}
+
+% ==================== VISUAL: A5 ====================
+\begin{frame}[t]{Penalty on a Repeated Token}
+\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}
+  \draw[mlgray] (-0.2, 0.4) -- (6.4, 0.4);
+  \foreach \i/\h in {0/2.2, 2/1.6, 3/1.2, 4/0.9, 5/0.6} \fill[mlblue] (1.05 * \i, 0.4) rectangle ++(0.7, \h);
+  \draw[dashed, thick, mlorange] (1.05, 0.4) rectangle ++(0.7, 2.6);
+  \fill[mlorange] (1.05, 0.4) rectangle ++(0.7, 1.3);
+  \draw[->, very thick, mlorange] (1.4, 3.2) -- (1.4, 1.85);
+  \node[font=\small, text=mlorange, anchor=west] at (1.9, 3.35) {penalty on the repeated token};
+  \node[font=\small] at (3.0, 0.05) {scores of the tokens};
+  \node[font=\small, text=mlgray, anchor=east] at (6.4, -0.3) {Schematic};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{Under the repetition penalty, the score of a token already in the text is lowered.}
+\note{0.5 min. The orange bar is the score of a token already in the text: before the penalty, the dashed outline; after it, the filled bar. The other scores are unchanged. Then the two cases of the penalty, with its dependence on the offset of the scores.}
+\end{frame}
+
+% ==================== 4: MIN-P, PENALTY ====================
+\begin{frame}[t]{Min-p, Repetition Penalty}
+\small
+\begin{columns}[T]
+\column{0.48\textwidth}\setlength{\parskip}{3pt}
+\begin{block}{Definition}
+Under \textbf{min-p} (Nguyen et al., 2024), a token is kept when its probability is at least a share $p_{\text{base}}$ of the largest,
+\[ S = \{\, i : p_i \ge p_{\text{base}}\, p_{\max} \,\}, \qquad 0 < p_{\text{base}} < 1. \]
+\end{block}
+
+\textbf{Size bound:}
+\[ |S| \le 1 + \frac{1 - p_{\max}}{p_{\text{base}}\, p_{\max}} \le \frac{1}{p_{\text{base}}\, p_{\max}}. \]
+\textbf{Proof:} the likeliest token is in $S$. The other $|S| - 1$ kept tokens have at least $p_{\text{base}}\, p_{\max}$ each and at most $1 - p_{\max}$ together. The second inequality is $p_{\max}(1 - p_{\text{base}}) \ge 0$, rearranged.
+
+\textbf{Under temperature:} $p^{(T)}_i / p^{(T)}_{\max} = e^{(z_i - z_{\max})/T}$, so the rule is a threshold on the scores, $z_i \ge z_{\max} + T \log p_{\text{base}}$. With $\log p_{\text{base}} < 0$, the threshold falls as $T$ rises, and $S$ grows.
+
+\textbf{Peaked against flat:} $p_{\max}$ near 1 $\rightarrow$ a bound near 1; small $p_{\max}$ $\rightarrow$ a large bound.
+
+\column{0.48\textwidth}\setlength{\parskip}{3pt}
+\begin{block}{Definition}
+Under the \textbf{repetition penalty} $\theta > 1$ (Keskar et al., 2019), each token $i$ already in the text has its score replaced,
+\[ z_i' = \begin{cases} z_i / \theta, & z_i > 0, \\ \theta\, z_i, & z_i \le 0. \end{cases} \]
+\end{block}
+
+\textbf{Effect:} both cases give $z_i' \le z_i$. With $A$ the set of tokens in the text, $X = \sum_{i \in A} e^{z_i}$ and $Y = \sum_{j \notin A} e^{z_j}$, the mass of $A$ is $X/(X + Y)$, and it falls under the penalty.
+
+\textbf{Proof:} $x/(x + Y)$ grows with $x$, and $X' = \sum_{i \in A} e^{z_i'} \le X$. For $i \in A$, $j \notin A$: $p_i'/p_j' = e^{z_i' - z_j} \le p_i/p_j$.
+
+\textbf{Offset:} $\mathrm{softmax}(z + c) = \mathrm{softmax}(z)$ for every constant $c$, while the penalised score depends on $c$. For $z_i < 0$, the score falls by $(\theta - 1)\,|z_i|$, a larger drop for a score farther below 0. In Hugging Face \texttt{transformers}, the tokens of the prompt are penalised as well.
+\end{columns}
+
+\bottomnote{Under min-$p$, at most $1 + (1 - p_{\max})/(p_{\text{base}}\, p_{\max})$ tokens are kept; under the penalty, the mass of the repeated tokens falls.}
+\note{4 min. Min-$p$ is a truncation with a threshold proportional to the largest probability: few tokens are kept after a peaked distribution, many after a flat one. The bound needs one line: the other kept tokens share at most $1 - p_{\max}$. The repetition penalty is applied to scores, and scores are fixed up to a constant: two models with the same probabilities can be penalised by different amounts.}
+\end{frame}
+
+% ==================== VISUAL: BEAM ====================
+\begin{frame}[t]{Beam Search: B Paths Kept at Each Step}
+\vspace{3mm}
+\begin{center}
+\begin{tikzpicture}[nd/.style={circle, inner sep=0pt, minimum size=7pt}]
+  \coordinate (r) at (0, 2.2);
+  \coordinate (a) at (3, 3.6); \coordinate (b) at (3, 2.2); \coordinate (c) at (3, 0.8);
+  \coordinate (a1) at (6, 4.1); \coordinate (a2) at (6, 3.3); \coordinate (b1) at (6, 2.5); \coordinate (b2) at (6, 1.7);
+  \coordinate (a11) at (9, 4.4); \coordinate (a12) at (9, 3.85); \coordinate (b11) at (9, 2.8); \coordinate (b12) at (9, 2.25);
+  \draw[thick, mlgray!60] (r) -- (c);
+  \draw[thick, mlgray!60] (a) -- (a2);
+  \draw[thick, mlgray!60] (b) -- (b2);
+  \draw[thick, mlgray!60] (a1) -- (a11);
+  \draw[thick, mlgray!60] (b1) -- (b12);
+  \draw[line width=2.2pt, mlblue] (r) -- (a) -- (a1) -- (a12);
+  \draw[line width=2.2pt, mlblue] (r) -- (b) -- (b1) -- (b11);
+  \foreach \p in {a, b, a1, b1, a12, b11} \node[nd, fill=mlblue] at (\p) {};
+  \foreach \p in {c, a2, b2, a11, b12} \node[nd, fill=mlgray!60] at (\p) {};
+  \node[circle, draw=mlpurple, fill=mllavender4, font=\small, minimum size=0.6cm] at (r) {$c$};
+  \foreach \x/\s in {3/first, 6/second, 9/third} \node[font=\small, text=mlpurple] at (\x, 4.95) {\s\ step};
+  \node[font=\small, anchor=west, text=mlblue] at (9.6, 1.6) {blue: $B$ paths kept};
+  \node[font=\small, anchor=west, text=mlgray] at (9.6, 1.1) {grey: dropped};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{Under beam search, $B$ paths are followed at every step; under greedy decoding, one.}
+\note{0.5 min. At each step, the $B$ blue paths are extended; of all their extensions, the $B$ most probable are blue, the rest are grey. Under greedy decoding, a single path is blue. Then the width $B$.}
+\end{frame}
+
+% ==================== VISUAL: BEAM WIDTH ====================
+\begin{frame}[t]{Beam Width B From 1 Upward}
+\vspace{3mm}
+\begin{center}
+\begin{tikzpicture}[nd/.style={circle, inner sep=0pt, minimum size=5pt}]
+  \draw[->, line width=1.5pt, mlpurple] (0, 4.2) -- (10.5, 4.2);
+  \node[font=\small, text=mlpurple, anchor=west] at (10.6, 4.2) {upward};
+  \node[font=\small\bfseries, text=mlpurple, anchor=south west] at (0, 4.45) {beam width $B$};
+  \fill[mlorange] (1.6, 4.2) circle (4pt);
+  \node[font=\small, anchor=north] at (1.6, 4.0) {$B = 1$};
+  \fill[mlpurple] (7.2, 4.2) circle (4pt);
+  \node[font=\small, anchor=north] at (7.2, 4.0) {a larger $B$};
+  \foreach \x/\lit in {0/1, 5.6/2} {
+    \foreach \y in {3.0, 2.3, 1.6, 0.9} \draw[thick, mlgray!50] (\x, 1.95) -- (\x + 1.6, \y);
+    \draw[thick, mlgray!50] (\x + 1.6, 3.0) -- (\x + 3.2, 2.82);
+    \draw[line width=2pt, mlblue] (\x, 1.95) -- (\x + 1.6, 3.0) -- (\x + 3.2, 3.18);
+    \fill[mlpurple] (\x, 1.95) circle (3pt);
+  }
+  \draw[thick, mlgray!50] (7.2, 2.3) -- (8.8, 2.12);
+  \draw[line width=2pt, mlblue] (5.6, 1.95) -- (7.2, 2.3) -- (8.8, 2.48);
+  \node[font=\small] at (1.6, 0.4) {one lit path};
+  \node[font=\small] at (7.2, 0.4) {more lit paths};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{The beam width $B$ is a whole number, at least 1.}
+\note{0.5 min. On the left, one lit path: beam search at $B = 1$. On the right, at a larger $B$, more paths are lit at each step. Then the search in symbols, with the condition on two paths.}
+\end{frame}
+
+% ==================== 5: BEAM SEARCH ====================
+\begin{frame}[t]{Beam Search}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}\setlength{\parskip}{3pt}
+\begin{block}{Definition}
+Under \textbf{beam search} of width $B$, the $B$ partial continuations of largest $\log P$ are kept; each is extended by every token of $V$; the $B$ best of the $B\,|V|$ extensions are kept; the step is repeated $n$ times.
+\end{block}
+
+\textbf{Two ends:} $B = 1$ is greedy decoding; $B = |V|^{n-1}$ is exhaustive search over $n$ steps.
+
+\textbf{Greedy path against best path:} first tokens $a$, $b$ with $p_a > p_b$. The path $b\,y$ is more probable than every path through $a$ when
+\[ p_b\, p(y \mid b) > p_a \max_x p(x \mid a). \]
+Under greedy decoding, $b$ is dropped at step 1. Under beam search with $B \ge 2$, $b$ is kept, and $b\,y$ is the result.
+
+\textbf{Width:} after step 2, the beam of width $B + 1$ can lack a path of the beam of width $B$, so the final $\log P$ can fall when $B$ grows.
+
+\textbf{Length:} with an end-of-text token, $\log P$ falls or stays with each added token, so short continuations have the larger $\log P$. Finished beams are ranked by $\log P / n^{\alpha}$, with $n$ the number of new tokens and $\alpha$ the length penalty.
+
+\column{0.40\textwidth}\setlength{\parskip}{3pt}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=0.62cm, y=0.62cm, nd/.style={circle, draw=mlpurple, fill=mllavender4, font=\small, minimum size=0.48cm, inner sep=0pt}]
+  \coordinate (c) at (0, 2.2); \coordinate (a) at (3.6, 3.4); \coordinate (b) at (3.6, 1.0);
+  \draw[line width=5pt, mlblue] (c) -- (a);
+  \draw[line width=1.3pt, mlblue] (c) -- (b);
+  \foreach \y in {4.3, 3.4, 2.5} \draw[line width=1.3pt, mlblue] (a) -- (7.2, \y);
+  \draw[line width=5pt, mlblue] (b) -- (7.2, 1.2);
+  \draw[line width=0.6pt, mlblue] (b) -- (7.2, 0.3);
+  \node[nd] at (c) {$c$};
+  \node[nd] at (a) {$a$};
+  \node[nd] at (b) {$b$};
+  \foreach \y/\lab in {4.3/x_1, 3.4/x_2, 2.5/x_3} \node[nd] at (7.2, \y) {$\lab$};
+  \node[nd] at (7.2, 1.2) {$y$};
+  \node[nd] at (7.2, 0.3) {$y'$};
+  \node[font=\small, text=mlpurple] at (1.8, 5.1) {step 1};
+  \node[font=\small, text=mlpurple] at (5.4, 5.1) {step 2};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Interpretation:}
+\begin{itemize}\compactlist
+\item The width of a branch is its probability.
+\item After $a$: mass spread over three tokens.
+\item After $b$: mass on one token $y$.
+\item Greedy path: $a$ then one $x$; beam search with $B = 2$: $b\,y$.
+\end{itemize}
+\end{columns}
+
+\bottomnote{Beam search of width $B = 1$ equals greedy decoding; with $B \ge 2$, a path with a smaller first factor can be the result.}
+\note{4 min. The tree has no numbers: the width of a branch is its probability. Ask which path is more probable, $a$ then the best $x$, or $b$ then $y$, and under which condition. With $B = 2$, both first tokens stay in the beam. A wider beam is a larger search, and the final $\log P$ can still be lower; the length penalty matters once continuations can end early.}
+\end{frame}
+
+% ==================== VISUAL: TASKS ====================
+\begin{frame}[t]{Three Tasks, Three Decoding Rules}
+\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}[rl/.style={rectangle, rounded corners, draw=mlpurple, fill=mllavender3, font=\small\bfseries, minimum width=3.9cm, minimum height=0.7cm}, ar/.style={->, very thick, mlpurple}]
+  \node[font=\small\bfseries, text=mlpurple] at (1.7, 4.2) {three tasks};
+  \node[font=\small\bfseries, text=mlpurple] at (8.7, 4.2) {three decoding rules};
+  \node[draw=mlpurple, rounded corners, font=\small\bfseries, minimum width=1.4cm] at (0.4, 3.2) {DE $\rightarrow$ EN};
+  \node[font=\small, anchor=west] at (1.4, 3.2) {translation};
+  \draw[ar] (3.6, 3.2) -- (6.5, 3.2);
+  \node[rl] at (8.7, 3.2) {beam search};
+  \draw[thick, mlpurple, fill=white] (-0.2, 1.65) -- (0.4, 1.8) -- (1.0, 1.65) -- (1.0, 2.3) -- (0.4, 2.45) -- (-0.2, 2.3) -- cycle;
+  \draw[thick, mlpurple] (0.4, 1.8) -- (0.4, 2.45);
+  \node[font=\small, anchor=west] at (1.4, 2.05) {story};
+  \draw[ar] (3.6, 2.05) -- (6.5, 2.05);
+  \node[rl] at (8.7, 2.05) {top-p with temperature $T$};
+  \draw[thick, mlpurple] (0.4, 0.85) circle (0.32);
+  \draw[thick, mlpurple] (0.4, 1.17) -- (0.4, 1.3);
+  \draw[thick, mlpurple] (0.28, 1.3) -- (0.52, 1.3);
+  \draw[thick, mlorange] (0.4, 0.85) -- (0.56, 1.0);
+  \node[font=\small, anchor=west] at (1.4, 0.85) {quick test};
+  \draw[ar] (3.6, 0.85) -- (6.5, 0.85);
+  \node[rl] at (8.7, 0.85) {greedy decoding};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{A translation, a story, a quick test: each task has its decoding rule.}
+\note{0.5 min. Three tasks: a translation with one correct output, a story told anew on each run, a quick test of a prompt. At the end of each arrow, the rule for the task. Then the parameter of each rule.}
+\end{frame}
+
+% ==================== VISUAL: PARAMETERS ====================
+\begin{frame}[t]{Five Rules, Four Parameters}
+\vspace{8mm}
+\begin{center}
+\begin{tikzpicture}
+  \foreach \i/\ovpic/\nm/\prm in {0/\picgreedy/greedy decoding/none, 1/\pictemp/temperature/$T$, 2/\piccut/top-k/$k$, 3/\pictopp/top-p/$\pi$, 4/\picbeam/beam search/$B$} {
+    \begin{scope}[shift={({2.45 * \i}, 0)}]
+      \draw[rounded corners, mlpurple] (-0.15, -0.25) rectangle (2.15, 1.6);
+      \ovpic{mlpurple}
+      \node[font=\small] at (1.0, -0.6) {\nm};
+      \node[font=\large\bfseries, text=mlorange] at (1.0, -1.35) {\prm};
+    \end{scope}}
+  \node[font=\small\bfseries, text=mlpurple, anchor=east] at (-0.35, 0.65) {five rules};
+  \node[font=\small\bfseries, text=mlpurple, anchor=east] at (-0.35, -1.35) {four parameters};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{Greedy decoding has no parameter; each other rule has one.}
+\note{0.5 min. One picture per rule, with its parameter under it: none for greedy decoding, $T$ for temperature, $k$ for top-k, $\pi$ for top-p, $B$ for beam search. Min-p, with $p_{\text{base}}$, and the repetition penalty, with $\theta$, are the two rules outside the picture. Then the table of ten formulas.}
+\end{frame}
+
+% ==================== 6: TEN FORMULAS ====================
+\begin{frame}[t]{Decoding in Ten Formulas}
+\normalsize
+\vspace{1mm}
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{5.75cm}@{}}
+\toprule
+\textbf{rule} & \textbf{formula} & \textbf{property} \\
+\midrule
+sentence & $\log P = \sum_t \log p(w_t \mid c, w_{<t})$ & surprise in bits adds up over the tokens \\
+temperature & $p^{(T)}_i \propto e^{z_i/T}$ & ranking fixed; $T \to 0$: greedy; $T \to \infty$: uniform \\
+entropy & $dH/dT = \mathrm{Var}_{p^{(T)}}(z)/T^3$ & $H$ grows with $T$ \\
+truncation & $\mathrm{KL}(q \,\|\, p) = -\log M$, $\;\mathrm{TV} = 1 - M$ & depends on the kept mass $M$ alone \\
+top-$k$ & $S_k$ = the $k$ largest $p_i$ & same set at every $T$; $\mathrm{KL} \le \log(|V|/k)$ \\
+top-$p$ & $k^*(\pi) = \min\{k : \sum_{j \le k} p_{(j)} \ge \pi\}$ & $\mathrm{KL} \le -\log \pi$; $k^*$ grows with $T$ \\
+min-$p$ & $p_i \ge p_{\text{base}}\, p_{\max}$, i.e.\ $z_i \ge z_{\max} + T \log p_{\text{base}}$ & $|S| \le 1 + (1 - p_{\max})/(p_{\text{base}}\, p_{\max})$ \\
+repetition penalty & $z_i' = z_i/\theta$ or $\theta z_i$ on repeated tokens & repeated mass falls; depends on the offset of $z$ \\
+beam search & the $B$ largest $\log P$ kept & $B = 1$ is greedy; finished beams by $\log P / n^{\alpha}$ \\
+expected log-prob. & $g(T) = \mathbb{E}_{p^{(T)}}[\log p]$, $\;dg/dT = -\mathrm{Var}_{p^{(T)}}(z)/T^2$ & $g(1) = -H(p)$; higher after a truncation \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Rule of thumb:} translation, one best answer $\rightarrow$ beam search; a story, varied text $\rightarrow$ top-$p$ or min-$p$ with a temperature $T$; a quick test, one fixed output $\rightarrow$ greedy decoding. A flat distribution $\rightarrow$ top-$p$ or min-$p$, with a set size that depends on the shape of $p$.
+
+\bottomnote{Ten formulas, seven rules, six parameters: $T$, $k$, $\pi$, $p_{\text{base}}$, $\theta$, $B$; greedy decoding has none.}
+\note{3 min. One row per rule. Ask, for each formula, what happens as its parameter grows: entropy up with $T$, kept mass up with $k$ and $\pi$, set size down with $p_{\text{base}}$, repeated mass down with $\theta$, search wider with $B$. Then the choice of rule for the three tasks.}
+\end{frame}
+
+% ==================== VISUAL: PIPELINE ====================
+\begin{frame}[t]{Scores Through Temperature, Top-k, Top-p}
+\vspace{10mm}
+\begin{center}
+\begin{tikzpicture}[st/.style={rectangle, rounded corners, draw=mlpurple, fill=mllavender4, font=\small, minimum height=1.0cm, align=center}, ar/.style={->, very thick, mlpurple}]
+  \node[st] (z) at (0, 2) {$z$\\$|V|$ scores};
+  \node[st] (t) at (3.0, 2) {divided by $T$\\temperature};
+  \node[st] (k) at (5.9, 2) {top-k\\cut};
+  \node[st] (p) at (8.4, 2) {top-p\\cut};
+  \node[st, draw=mlorange, text=mlorange, font=\small\bfseries, minimum width=1.0cm] (q) at (10.9, 2) {$q$};
+  \draw[ar] (z) -- (t);
+  \draw[ar] (t) -- (k);
+  \draw[ar] (k) -- (p);
+  \draw[ar] (p) -- (q);
+  \node[font=\small, text=mlpurple] at (5.45, 3.3) {\texttt{next\_token\_dist(z, T, k, top\_p)}};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{The scores are divided by $T$ first, then cut by top-k, top-p.}
+\note{0.5 min. Four steps from left to right: the scores of all tokens, the division by $T$, the cut of top-k, the cut of top-p. At the right end, the distribution $q$ of the draw. Then six questions on the formulas.}
+\end{frame}
+
+% ==================== 7: QUESTIONS ====================
+\begin{frame}[t]{Six Questions on Four Formulas}
+\normalsize
+\begin{columns}[T]
+\column{0.48\textwidth}\setlength{\parskip}{3pt}
+\textbf{Q1, a sign:} a continuation of $n$ tokens is extended by one token. Is the new $\log P$ larger, smaller or equal?
+
+\textbf{Answer:} smaller or equal. The added factor $p(w_{n+1} \mid c, w_{1:n})$ is at most 1, its logarithm at most 0.
+
+\vspace{2mm}
+\textbf{Q2, a limit:} two tokens share the largest score. What is the limit of $p^{(T)}$ as $T \to 0^+$?
+
+\textbf{Answer:} $\tfrac12$ on each of the two. Their ratio is $e^{0} = 1$ at every $T$; the ratio of every other token to them tends to 0.
+
+\vspace{2mm}
+\textbf{Q3, which set is larger:} the nucleus at $\pi$ at temperature $T_1$, or at $T_2 > T_1$?
+
+\textbf{Answer:} at $T_2$, or both of equal size. The mass of the $k$ likeliest tokens falls with $T$ for every $k$, so $k^*(\pi)$ grows with $T$.
+
+\column{0.48\textwidth}\setlength{\parskip}{3pt}
+\textbf{Q4, a condition:} under which condition on $p_{\max}$ is the min-$p$ set the likeliest token alone, for every other $p_i$?
+
+\textbf{Answer:} when the bound is below 2: $1 - p_{\max} < p_{\text{base}}\, p_{\max}$, i.e.\ $p_{\max} > 1/(1 + p_{\text{base}})$.
+
+\vspace{2mm}
+\textbf{Q5, a sign:} the scores $z$ and $z - c$, with $c > 0$ and every score negative, give the same $p$. Under which of the two is the drop of a repeated token's score larger?
+
+\textbf{Answer:} under $z - c$. The score falls by $(\theta - 1)\,|z_i|$, and $|z_i - c| > |z_i|$ for $z_i < 0$.
+
+\vspace{2mm}
+\textbf{Q6, a condition:} under which condition are the greedy continuation and the beam-search result at $B = 2$ the same two tokens?
+
+\textbf{Answer:} with $a$, $b$ the two likeliest first tokens, when $p_a \max_x p(x \mid a) \ge p_b \max_y p(y \mid b)$.
+\end{columns}
+
+\bottomnote{The six questions have their answers in four formulas: the product rule, the ratio $e^{(z_i - z_j)/T}$, the min-$p$ size bound, the penalty on a negative score.}
+\note{5 min. Give the room one minute per question before the answer. Q2 is a limit with a tie: the ratio of the two tied tokens is 1 at every temperature. Q5 is the offset of the scores: the same probabilities, a different penalty. Q6 is the two-step tree in one inequality.}
+\end{frame}
+
+% ==================== VISUAL: THREE SHAPES ====================
+\begin{frame}[t]{Three Prompts, Three Shapes}
+\vspace{3mm}
+\begin{center}
+\includegraphics[width=0.9\textwidth]{images/three_shapes.pdf}
+
+\vspace{2mm}
+{\small The 20 likeliest tokens of GPT-2 small after three prompts: three shapes on one scale.}
+\end{center}
+
+\bottomnote{After the peaked prompt, one token has 0.799; after the flat prompt, the likeliest has 0.033.}
+\note{0.5 min. Left, the peaked prompt: one token, Kingdom, has 0.799 of the mass. Middle, the Austen prompt, with the at 0.182. Right, the flat prompt: no token has more than 0.033, the probability of hospital. Then the nucleus at four temperatures.}
+\end{frame}
+
+% ==================== VISUAL: FOUR GLASSES ====================
+\begin{frame}[t]{Nucleus at Four Temperatures}
+\vspace{5mm}
+\begin{center}
+\begin{tikzpicture}
+  \node[font=\small, text=mlpurple] at (5.1, 4.1) {nucleus of 0.9 after the Austen prompt, four temperatures};
+  \foreach \i/\T in {0/0.5, 1/0.7, 2/1.0, 3/1.5} {
+    \begin{scope}[shift={({3.0 * \i}, 0)}]
+      \draw[line width=1.5pt, mlpurple] (0.4, 3.3) -- (0.4, 0.6) -- (2.0, 0.6) -- (2.0, 3.3);
+      \draw[dashed, thick, mlorange] (0.2, 2.6) -- (2.2, 2.6) node[right, font=\small, text=mlorange] {0.9};
+      \node[font=\Huge, text=mlorange] at (1.2, 1.6) {?};
+      \node[font=\small] at (1.2, 0.2) {$T = \T$};
+    \end{scope}}
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{After the Austen prompt, the size of the nucleus of 0.9 depends on $T$.}
+\note{0.5 min. Each glass is filled to 0.9 with the likeliest tokens at one temperature. Ask the room to write down a guess for the number of tokens in each glass. Then the first step of the beam-search tree.}
+\end{frame}
+
+% ==================== VISUAL: FIRST STEP ====================
+\begin{frame}[t]{Two First Tokens After the Austen Prompt}
+\vspace{6mm}
+\begin{center}
+\begin{tikzpicture}[tk/.style={draw=mlpurple, fill=white, rounded corners, font=\small, inner sep=3pt}]
+  \node[draw=mlpurple, fill=mllavender4, rounded corners, font=\small] (c) at (0, 2.0) {Austen prompt};
+  \draw[line width=6pt, mlblue] (c.east) -- (5.0, 3.3);
+  \draw[line width=1.3pt, mlblue] (c.east) -- (5.0, 0.7);
+  \node[tk] (t) at (5.9, 3.3) {\texttt{the} 0.182};
+  \node[tk] (r) at (5.9, 0.7) {\texttt{there} 0.038};
+  \draw[thick, mlgray, dashed] (t.east) -- (9.0, 3.3) node[right, font=\Large, text=mlorange] {?};
+  \draw[thick, mlgray, dashed] (r.east) -- (9.0, 0.7) node[right, font=\Large, text=mlorange] {?};
+  \node[font=\small, text=mlpurple] at (3.4, 4.2) {two first tokens};
+  \node[font=\small, text=mlpurple] at (8.6, 4.2) {second token};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{At the first step, \texttt{the} has 4.8 times the probability of \texttt{there}.}
+\note{0.5 min. Branch width by probability: the wide branch is the, the narrow one there. Under greedy decoding, the narrow branch is dropped at this step. Ask the room for likely second tokens at each question mark. Then the greedy continuation after the same prompt.}
+\end{frame}
+
+% ==================== VISUAL: SIX LINES ====================
+\begin{frame}[t]{One Sentence Six Times}
+\vspace{5mm}
+\begin{center}
+\begin{tikzpicture}
+  \foreach \i/\s/\first in {1/15/the, 2/32/The, 3/49/The, 4/66/The, 5/83/The, 6/100/The}
+    \node[anchor=west, text=mlblue!\s!mlgray] at (0, 4.0 - 0.62 * \i) {copy \i: \textit{\first\ United States is a nation of immigrants.}};
+  \draw[->, very thick, mlorange] (7.6, 0.3) .. controls (8.8, 1.0) and (8.8, 2.9) .. (7.6, 3.45);
+  \node[font=\small\bfseries, text=mlorange, anchor=west] at (8.7, 1.9) {loop};
+\end{tikzpicture}
+\end{center}
+
+\bottomnote{Under greedy decoding after the Austen prompt, one sentence of GPT-2 small is repeated six times.}
+\note{0.5 min. Each line is one copy of the sentence in the greedy continuation, copy 1 at the top; the darker the line, the later the copy. Ask the room whether the probability of copy 6 lies above or below that of copy 1. Then the six probabilities.}
+\end{frame}
+
+% ==================== 8: WORKED EXAMPLE ====================
+\begin{frame}[t]{GPT-2 Small After Three Prompts}
+\small
+\begin{columns}[T]
+\column{0.62\textwidth}
+\textbf{Worked:} GPT-2 small has $|V| = 50{,}257$ tokens. After the Austen prompt \texttt{It is a truth universally acknowledged that}, $p(\texttt{the}) = 0.1816$, $p(\texttt{there}) = 0.0376$; the five likeliest tokens have mass $0.278$.
+
+\textbf{Temperature:} $z_{\texttt{the}} - z_{\texttt{there}} = 1.573$, so the ratio $e^{1.573/T}$ is 23.2, 4.82, 2.20 at $T = 0.5, 1, 2$. At these $T$: $p(\texttt{the}) = 0.885, 0.182, 0.005$; $H = 0.69, 6.38, 9.88$ nats, below $\log|V| = 10.82$.
+
+\textbf{Truncation} after three prompts at $T = 1$: peaked \texttt{The Prime Minister of the United}, Austen, flat \texttt{I went to the}.
+
+\vspace{1mm}
+\begin{tabular}{@{}l l r r r r@{}}
+\toprule
+prompt & likeliest & $p_{\max}$ & $M_5$ & KL, top-5 & $k^*(0.9)$ \\
+\midrule
+peaked & \texttt{Kingdom} & 0.799 & 0.992 & 0.008 & 2 \\
+Austen & \texttt{the} & 0.182 & 0.278 & 1.279 & 3,784 \\
+flat & \texttt{hospital} & 0.033 & 0.112 & 2.187 & 4,797 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1mm}
+Nucleus at $\pi = 0.9$ after the Austen prompt: 2, 42, 3,784, 15,670 tokens at $T = 0.5, 0.7, 1, 1.5$.
+
+\textbf{Beam search:} \texttt{there is}, $0.03765 \times 0.4223 = 0.0159$; greedy \texttt{the United}, $0.1816 \times 0.01472 = 0.0027$; ratio $5.9$. Over 20 tokens, $\log P = -27.77, -27.78, -25.14$ at $B = 1, 2, 5$.
+
+\textbf{Greedy loop:} one sentence six times in 54 tokens; $P$ of a copy from $5.268 \times 10^{-7}$ (copy 1) to $0.6087$ (copy 6).
+
+\column{0.34\textwidth}
+\includegraphics[width=0.92\textwidth]{images/austen_top10.pdf}
+
+\textbf{Q7:} at $p_{\text{base}} = 0.1$ after the Austen prompt, how many tokens are kept under min-$p$ at most?
+
+\textbf{Answer:} at most 46 tokens, from $1 + (1 - 0.1816)/(0.1 \times 0.1816) = 46.07$.
+
+\textbf{Q8:} under top-5 after \texttt{I went to the}, $M_5 = 0.112$. How far is $q$ from $p$?
+
+\textbf{Answer:} $\mathrm{KL} = -\log 0.112 = 2.19$ nats, $\mathrm{TV} = 1 - 0.112 = 0.888$; the top-$p$ bound at $\pi = 0.9$ is $-\log 0.9 = 0.105$ nats.
+\end{columns}
+
+\bottomnote{After the Austen prompt, \texttt{there is} has 5.9 times the probability of the greedy \texttt{the United}.}
+\note{5 min. GPT-2 small after one prompt, in the order of the rules: temperature, truncation, beam search, the loop. Point to $k^*(0.9)$: 2 tokens after the peaked prompt, 4,797 after the flat one. Then Q7, Q8 with one minute each; both answers use the operands in the rows on the left.}
+\end{frame}
+
+\end{document}
